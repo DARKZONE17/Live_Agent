@@ -232,6 +232,8 @@ let AGENTS=[
   tips:['What is an LLM?','What is the weather today?','Tell me about NovaSphere','Find recent arXiv papers on AI agents','What is the time now?','Who is John Doe?']}
 ];
 const byId=id=>AGENTS.find(a=>a.id===id);
+const API_BASE_URL = "https://nilays-macbook-air.tail4788fd.ts.net";
+
 let LIVE=false,lastSig='';
 let S={chats:{},tasks:[],agent:'research',theme:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('neuraldesk')||'{}'))}catch(e){}
@@ -249,7 +251,7 @@ const icon=(a,cls)=>{const d=el('div','a-ico '+(cls||''));d.style.setProperty('-
 function callAgent(agent,text,history){
   if(!LIVE)return new Promise(res=>setTimeout(()=>res(agent.name+' received your task: “'+text.slice(0,140)+(text.length>140?'…':'')+'”.\n\nBackend offline - this is a demo reply. Start server.py for real answers.'),900));
   const h=history.filter(m=>!m.err).map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}));
-  return fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:agent.id,message:text,history:h})})
+  return fetch(`${API_BASE_URL}/api/agent`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:agent.id,message:text,history:h})})
     .then(r=>{if(!r.ok)throw new Error();return r.json()}).then(d=>d.reply);
 }
 function setStatus(){
@@ -259,7 +261,7 @@ function setStatus(){
 }
 async function loadAgents(){
   try{
-    const r=await fetch('/api/agents',{cache:'no-store'});
+    const r=await fetch(`${API_BASE_URL}/api/agents`,{cache:'no-store'});
     if(!r.ok)throw 0;
     const d=await r.json();
     if(!d.agents||!d.agents.length)throw 0;
