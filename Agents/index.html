@@ -70,7 +70,9 @@ nav{display:grid;gap:4px}
 .a-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:18px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 .pill{font-size:12px;padding:4px 10px;border-radius:99px;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
 .agent h3{font-size:17px;margin-bottom:6px}
-.agent p{color:var(--muted);font-size:14px;margin-bottom:16px;flex:1}
+.agent p{color:var(--muted);font-size:14px;margin-bottom:14px}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;flex:1;align-content:flex-start}
+.tool{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}.tool i{color:var(--accent);margin-right:6px}
 .a-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:13px;font-size:13px;color:var(--muted)}
 .btn{border:0;border-radius:10px;padding:11px 18px;font-weight:600;color:#fff;background:linear-gradient(135deg,#977bff,var(--accent2));display:inline-flex;align-items:center;gap:8px;transition:.15s}
 .btn:hover{filter:brightness(1.12)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:not-allowed}
@@ -146,7 +148,7 @@ footer{padding:20px 32px;border-top:1px solid var(--line);color:var(--muted);fon
     <button class="nav" data-go="history"><i class="fa-solid fa-clock-rotate-left"></i>Task history<span class="n" id="navCount" hidden></span></button>
   </nav>
   <div class="side-bottom">
-    <div class="status-card"><span class="dot"></span><strong>Demo mode</strong><p>Connect your backend in <code>callAgent()</code>.</p></div>
+    <div class="status-card"><span class="dot" id="stDot"></span><strong id="stTitle">Demo mode</strong><p id="stText">Run server.py to sync with Agents.ipynb.</p></div>
     <div class="profile"><div class="avatar">N</div><div>My workspace<small>Personal account</small></div></div>
   </div>
 </aside>
@@ -169,13 +171,13 @@ footer{padding:20px 32px;border-top:1px solid var(--line);color:var(--muted);fon
         <div class="date" id="date"></div>
       </div>
       <div class="stats">
-        <div class="stat"><div>Agents<i class="fa-solid fa-robot c-p"></i></div><strong id="sAgents">03</strong><small>Configured</small></div>
+        <div class="stat"><div>Agents<i class="fa-solid fa-robot c-p"></i></div><strong id="sAgents">01</strong><small>Configured</small></div>
         <div class="stat"><div>Active tasks<i class="fa-solid fa-bolt c-y"></i></div><strong id="sActive">00</strong><small>Running now</small></div>
         <div class="stat"><div>Completed<i class="fa-solid fa-circle-check c-g"></i></div><strong id="sDone">00</strong><small>Finished tasks</small></div>
         <div class="stat"><div>Success rate<i class="fa-solid fa-chart-line c-b"></i></div><strong id="sRate">—</strong><small>Completed vs failed</small></div>
       </div>
       <div class="sec" id="agents">
-        <div class="sec-head"><div><h2>Your agents</h2><p>Pick an agent to start a conversation.</p></div></div>
+        <div class="sec-head"><div><h2>Your agents</h2><p>Your configured agent and the tools it can use.</p></div></div>
         <div class="agents" id="agentGrid"></div>
       </div>
       <div class="sec">
@@ -191,7 +193,7 @@ footer{padding:20px 32px;border-top:1px solid var(--line);color:var(--muted);fon
         <div class="chat-card">
           <div class="chat-head">
             <div class="a-ico" id="chIco"></div>
-            <div class="t"><strong id="chName"></strong><small><span class="dot"></span>Ready</small></div>
+            <div class="t"><strong id="chName"></strong><small><span class="dot"></span>Ready · <span id="chModel"></span></small></div>
             <button class="btn sm ghost" id="clearChat"><i class="fa-solid fa-rotate-right"></i> New chat</button>
           </div>
           <div id="msgs" role="log" aria-live="polite"></div>
@@ -216,12 +218,21 @@ footer{padding:20px 32px;border-top:1px solid var(--line);color:var(--muted);fon
 <script>
 (function(){
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const AGENTS=[
- {id:'research',name:'Research Agent',icon:'fa-brain',c:'#a58aff',tag:'Research',desc:'Searches the web, gathers information and writes summaries.',tips:['Summarize the latest in AI agents','Compare two products for me']},
- {id:'dev',name:'Developer Agent',icon:'fa-code',c:'#6d9cff',tag:'Development',desc:'Writes code, debugs errors and helps with development tasks.',tips:['Explain this error message','Write a Python function to parse CSV']},
- {id:'auto',name:'Automation Agent',icon:'fa-gears',c:'#4cdaa0',tag:'Automation',desc:'Runs repetitive workflows and automates everyday tasks.',tips:['Plan a daily report workflow','Rename files by date']}
+let AGENTS=[
+ {id:'jarvis',name:'JARVIS Agent',icon:'fa-robot',c:'#a58aff',tag:'gemini-3.5-flash-lite',model:'gemini-3.5-flash-lite',
+  greeting:'Hello sir how are you?',
+  desc:'Answers questions using web search, Wikipedia, arXiv papers, your NovaSphere knowledge base and the current date and time. Replies can be spoken in the JARVIS voice.',
+  tools:[
+   {n:'DuckDuckGo Search',i:'fa-magnifying-glass',d:'Current events, general knowledge and weather'},
+   {n:'Wikipedia',i:'fa-book-open',d:'People, places and general topics'},
+   {n:'arXiv',i:'fa-flask',d:'Scientific papers and research topics'},
+   {n:'Personal Info',i:'fa-id-card',d:'Personal information lookup'},
+   {n:'NovaSphere RAG',i:'fa-database',d:'Answers from the NovaSphere knowledge base'},
+   {n:'Date & Time',i:'fa-clock',d:'Current date and time'}],
+  tips:['What is an LLM?','What is the weather today?','Tell me about NovaSphere','Find recent arXiv papers on AI agents','What is the time now?','Who is John Doe?']}
 ];
 const byId=id=>AGENTS.find(a=>a.id===id);
+let LIVE=false,lastSig='';
 let S={chats:{},tasks:[],agent:'research',theme:null};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('neuraldesk')||'{}'))}catch(e){}
 S.tasks.forEach(t=>{if(t.status==='running')t.status='failed'});
@@ -232,13 +243,36 @@ const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit
 const ago=t=>{const s=(Date.now()-t)/1e3;if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' hr ago';return new Date(t).toLocaleDateString([],{day:'numeric',month:'short'})};
 const icon=(a,cls)=>{const d=el('div','a-ico '+(cls||''));d.style.setProperty('--c',a.c);d.innerHTML='<i class="fa-solid '+a.icon+'"></i>';return d};
 
-/* ---------- connect your backend here ----------
-   Return a Promise that resolves with the reply text.
-   fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({agent:agent.id,message:text,history:history})})
-     .then(r=>{if(!r.ok)throw new Error();return r.json()}).then(d=>d.reply)   */
+/* ---------- backend ----------
+   server.py reads Agents.ipynb and serves /api/agents and /api/agent.
+   If it is not running, the page falls back to the built-in demo. */
 function callAgent(agent,text,history){
-  return new Promise(res=>setTimeout(()=>res(agent.name+' received your task: “'+text.slice(0,140)+(text.length>140?'…':'')+'”.\n\nThis is a demo reply. Connect callAgent() to your FastAPI backend for real results.'),1100));
+  if(!LIVE)return new Promise(res=>setTimeout(()=>res(agent.name+' received your task: “'+text.slice(0,140)+(text.length>140?'…':'')+'”.\n\nBackend offline - this is a demo reply. Start server.py for real answers.'),900));
+  const h=history.filter(m=>!m.err).map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}));
+  return fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({agent:agent.id,message:text,history:h})})
+    .then(r=>{if(!r.ok)throw new Error();return r.json()}).then(d=>d.reply);
+}
+function setStatus(){
+  $('#stTitle').textContent=LIVE?'Connected':'Demo mode';
+  $('#stText').textContent=LIVE?'Synced with Agents.ipynb':'Run server.py to sync with Agents.ipynb.';
+  $('#stDot').style.background=LIVE?'var(--ok)':'var(--warn)';
+}
+async function loadAgents(){
+  try{
+    const r=await fetch('/api/agents',{cache:'no-store'});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    if(!d.agents||!d.agents.length)throw 0;
+    LIVE=true;
+    const sig=JSON.stringify(d.agents);
+    if(sig!==lastSig){
+      lastSig=sig;AGENTS=d.agents;
+      if(!byId(S.agent))S.agent=AGENTS[0].id;
+      renderAgents();renderTasks();
+      if(!$('#v-chat').hidden&&!busy.size)renderChat();
+    }
+  }catch(e){LIVE=false}
+  setStatus();
 }
 
 /* ---------- views ---------- */
@@ -270,7 +304,7 @@ $('#theme').onclick=()=>{S.theme=document.documentElement.dataset.theme==='dark'
 function renderStats(){
   const run=S.tasks.filter(t=>t.status==='running').length,done=S.tasks.filter(t=>t.status==='done').length,fail=S.tasks.filter(t=>t.status==='failed').length;
   const p=n=>String(n).padStart(2,'0');
-  $('#sActive').textContent=p(run);$('#sDone').textContent=p(done);
+  $('#sAgents').textContent=p(AGENTS.length);$('#sActive').textContent=p(run);$('#sDone').textContent=p(done);
   $('#sRate').textContent=done+fail?Math.round(done/(done+fail)*100)+'%':'—';
   const n=$('#navCount');n.hidden=!run;n.textContent=run;
 }
@@ -282,11 +316,12 @@ function renderAgents(){
     const f=el('div','a-foot'),b=el('button','btn sm');b.innerHTML='Use agent <i class="fa-solid fa-arrow-right"></i>';
     b.onclick=()=>{S.agent=a.id;save();show('chat')};
     f.append(el('span',null,a.tag),b);
-    c.append(top,el('h3',null,a.name),el('p',null,a.desc),f);g.appendChild(c);
+    const tl=el('div','tools');(a.tools||[]).forEach(t=>{const x=el('span','tool');x.title=t.d;x.innerHTML='<i class="fa-solid '+t.i+'"></i>';x.append(t.n);tl.appendChild(x)});
+    c.append(top,el('h3',null,a.name),el('p',null,a.desc),tl,f);g.appendChild(c);
   });
 }
 function taskItem(t){
-  const a=byId(t.agent),i=el('div','item'),m=el('div','t'),r=el('div','r');
+  const a=byId(t.agent)||{name:t.agent,icon:'fa-robot',c:'#9a9ab2'},i=el('div','item'),m=el('div','t'),r=el('div','r');
   m.append(el('strong',null,a.name),el('p',null,t.text));
   r.append(el('span','tag '+t.status,{running:'Running',done:'Completed',failed:'Failed'}[t.status]),el('span',null,ago(t.t)));
   i.append(icon(a),m,r);return i;
@@ -300,7 +335,7 @@ function renderTasks(){
   renderStats();
 }
 function renderTabs(){
-  const t=$('#tabs');t.innerHTML='';
+  const t=$('#tabs');t.innerHTML='';t.hidden=AGENTS.length<2;
   AGENTS.forEach(a=>{
     const b=el('button','tab'+(a.id===S.agent?' on':''));b.setAttribute('role','tab');b.style.setProperty('--c',a.c);
     b.innerHTML='<i class="fa-solid '+a.icon+'"></i>';b.append(a.name);
@@ -310,11 +345,11 @@ function renderTabs(){
 function renderChat(){
   renderTabs();
   const a=byId(S.agent),box=$('#msgs'),log=S.chats[a.id]||[];
-  $('#chName').textContent=a.name;const ci=$('#chIco');ci.style.setProperty('--c',a.c);ci.innerHTML='<i class="fa-solid '+a.icon+'"></i>';
+  $('#chName').textContent=a.name;$('#chModel').textContent=a.model;const ci=$('#chIco');ci.style.setProperty('--c',a.c);ci.innerHTML='<i class="fa-solid '+a.icon+'"></i>';
   box.innerHTML='';
   if(!log.length&&!busy.has(a.id)){
-    const s=el('div','start');s.append(el('h3',null,'What should '+a.name.split(' ')[0]+' work on?'),el('p',null,a.desc));
-    const c=el('div','chips');a.tips.forEach(x=>{const b=el('button','chip',x);b.type='button';b.onclick=()=>submit(x);c.appendChild(b)});
+    const s=el('div','start');s.append(el('h3',null,a.greeting||'What should '+a.name+' work on?'),el('p',null,a.desc));
+    const c=el('div','chips');(a.tips||[]).forEach(x=>{const b=el('button','chip',x);b.type='button';b.onclick=()=>submit(x);c.appendChild(b)});
     s.appendChild(c);box.appendChild(s);
   }
   log.forEach(m=>{
@@ -351,7 +386,8 @@ $('#clearHist').onclick=()=>{if(confirm('Clear all task history?')){S.tasks=S.ta
 
 /* init */
 $('#date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-applyTheme();renderAgents();renderTasks();
+applyTheme();renderAgents();renderTasks();setStatus();loadAgents();
+setInterval(loadAgents,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAgents()});
 setInterval(renderTasks,60000);
 })();
 </script>

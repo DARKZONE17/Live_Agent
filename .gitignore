@@ -26,3 +26,21 @@ chroma_db_semantic/
 
 # Environment
 .python-version
+# Python virtual environments
+.venv/
+.venv-*/
+**/.venv/
+**/.venv-*/
+
+# macOS
+.DS_Store
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Generated vector databases
+chroma_db/
+chroma_db_semantic/
