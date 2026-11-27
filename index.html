@@ -167,47 +167,11 @@ footer{padding:20px 32px;border-top:1px solid var(--line);color:var(--muted);fon
 </aside>
 <div class="scrim" id="scrim" hidden></div>
 <div class="modal" id="agModal" hidden>
-<!-- PASTE THE NEW rateModal HERE -->
-<div class="modal" id="rateModal" hidden>
-  <div class="modal-card rate-card" role="dialog" aria-modal="true" aria-labelledby="rateTitle">
-    <div class="modal-head">
-      <h2 id="rateTitle" style="font-size:19px">Task success overview</h2>
-      <button class="ib" id="rateClose" aria-label="Close">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-
-    <div class="rate-content">
-      <div class="pie-wrap">
-        <div class="pie-chart" id="pieChart">
-          <div class="pie-center">
-            <strong id="pieRate">0%</strong>
-            <small>Success rate</small>
-          </div>
-        </div>
-      </div>
-
-      <div class="rate-legend">
-        <div class="legend-item">
-          <span class="legend-dot success-dot"></span>
-          <span>Successful</span>
-          <strong id="rateDone">0</strong>
-        </div>
-        <div class="legend-item">
-          <span class="legend-dot failed-dot"></span>
-          <span>Failed</span>
-          <strong id="rateFailed">0</strong>
-        </div>
-      </div>
-
-      <div class="failed-section">
-        <h3>Failed tasks</h3>
-        <p>Click a task to open its conversation.</p>
-        <div id="failedTasks"></div>
-      </div>
-    </div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="agTitle">
+    <div class="modal-head"><h2 id="agTitle" style="font-size:19px">Agents &amp; tools</h2><button class="ib" id="agClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+    <div id="agList"></div>
+    <div class="modal-foot" id="agTotal"></div>
   </div>
-</div>
 </div>
 
 <div class="main">
