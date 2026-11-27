@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.env
+.env.*
+!.env.example
+venv/
+.ipynb_checkpoints/
+.DS_Store
+.venv
+# ChromaDB generated databases
+chroma_db/
+chroma_db_semantic/
+
+# Audio files
+*.mp3
+
+# IDE
+.vscode/
+
+# Environment
+.python-version
