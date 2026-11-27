@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import List
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -57,6 +58,15 @@ ICON_RULES = [  # keyword in tool name/description -> Font Awesome icon
 ]
 
 app = FastAPI(title="NeuralDesk backend")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://darkzone17.github.io",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 _lock = threading.Lock()
 _ns = None
