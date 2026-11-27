@@ -44,3 +44,10 @@ chroma_db_semantic/
 # Generated vector databases
 chroma_db/
 chroma_db_semantic/
+
+# Generated HuggingFace vector database
+Agents/chroma_huggingface_db/
+**/.env
+
+Agents/chroma_huggingface_db/
+**/.env

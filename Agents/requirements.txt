@@ -1,2 +1,11 @@
 fastapi
 uvicorn
+langchain-google-genai
+python-dotenv
+google-genai
+langchain
+langchain_community
+sounddevice
+soundfile
+fishaudio
+langchain_experimental
