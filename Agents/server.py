@@ -222,4 +222,4 @@ def api_agent(req: AgentRequest):
 
 @app.get("/")
 def index():
-    return FileResponse(HERE / "index.html")
+    return FileResponse(HERE.parent / "index.html")
